@@ -1,0 +1,49 @@
+{
+  "target": "localmaxxer-qwen4",
+  "repo_url": "https://github.com/LocalMaxxer/LocalMaxxer",
+  "model": "unsloth/Qwen4-35B-A3B-GGUF (UD-IQ2_XXS, 2 shards, 23.92 GB)",
+  "engine": "LocalMaxxer lmx-engine 0.3.0 (protocol 1, Rust + Vulkan 1.4.312 via libEGL_nvidia.so.0)",
+  "hardware": {
+    "gpu": "NVIDIA Tesla T4",
+    "vram_gb": 15.36,
+    "cpu_ram_gb": 12.67,
+    "colab_profile": "T4 GPU (default colab profile, 1x T4, sm_75, 2 vCPU / 1 physical core Xeon @ 2.00GHz)"
+  },
+  "status": "success",
+  "timestamp": "2026-12-28T15:43:54Z",
+  "runs": [
+    {
+      "prompt_tokens": 46,
+      "gen_tokens": 128,
+      "ttft_s": 5.5533,
+      "gen_tok_per_s": 2.9977,
+      "total_tok_per_s": 3.6311,
+      "load_time_s": 47.9,
+      "peak_vram_gb": 3.796
+    },
+    {
+      "prompt_tokens": 46,
+      "gen_tokens": 128,
+      "ttft_s": 6.1959,
+      "gen_tok_per_s": 3.0622,
+      "total_tok_per_s": 3.6501,
+      "load_time_s": 47.9,
+      "peak_vram_gb": 3.796
+    },
+    {
+      "prompt_tokens": 46,
+      "gen_tokens": 128,
+      "ttft_s": 6.7671,
+      "gen_tok_per_s": 3.0476,
+      "total_tok_per_s": 3.5921,
+      "load_time_s": 47.9,
+      "peak_vram_gb": 3.796
+    }
+  ],
+  "summary": {
+    "avg_gen_tok_per_s": 3.0358,
+    "avg_ttft_s": 6.1721,
+    "avg_total_tok_per_s": 3.6244
+  },
+  "notes": "LocalMaxxer v0.3.0 (lmx-engine) ran Qwen4-35B-A3B-UD-IQ2_XXS on Google Colab 1x NVIDIA Tesla T4 (15.36 GB VRAM, 12.67 GB CPU RAM, 113 GB disk, 1 physical core / 2 vCPU Xeon @ 2.00 GHz), but achieved 3.04 tok/s average generation speed rather than its claimed 100+ tok/s (or its own Colab probe estimate of 40.4-53.8 tok/s). Two key findings: (1) Headless Vulkan on Colab: Colab sets NVIDIA_DRIVER_CAPABILITIES=compute,utility and omits /etc/vulkan/icd.d/nvidia_icd.json; pointing a custom ICD JSON to libGLX_nvidia.so.0 fails vkCreateInstance without a display, but pointing VK_ICD_FILENAMES to /usr/lib64-nvidia/libEGL_nvidia.so.0 enables full Vulkan 1.4.312 (coopmat+int8dot, 245.9 GB/s VRAM bandwidth). (2) CPU expert fallback: Although lmx-engine bench/probe predicted mode=all-in-vram (11.79 GB VRAM, 40.4-53.8 tok/s), loading UD-IQ2_XXS hit gpu_exp=false in engine/src/gmodel.rs because Unsloth Dynamic IQ2_XXS mixes unsupported/mismatched expert quant types across gate/up/down tensors. As a result, lmx-engine allocated only 420 KV-cache slots (3.77 GB VRAM, 3.796 GB peak via nvidia-smi) and executed all 10,240 MoE experts on the 1-core CPU (0/420 cache hits, 0 swaps, 226.6-233.3 ms/token CPU expert latency)."
+}
