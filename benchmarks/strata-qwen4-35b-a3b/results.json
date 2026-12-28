@@ -1,0 +1,49 @@
+{
+  "target": "strata-qwen4-35b-a3b",
+  "repo_url": "https://github.com/Niko1221/Strata",
+  "model": "strata-engine/Qwen4-35B-A3B-Strata (Qwen4-35B-A3B-Compact-v3.strata, 15.26 GB + Qwen4-35B-A3B-PLE-Q4.gguf, 11.52 GB + DFlash-2 Q4_0 drafter)",
+  "engine": "Strata 0.2.44 (build 0.1.96) + q4_lite engine 0.1.94 (linux-x86_64-cuda-cuda13, int8 KV cache, 16K ctx, DFlash-2 drafting)",
+  "hardware": {
+    "gpu": "NVIDIA Tesla T4",
+    "vram_gb": 15.36,
+    "cpu_ram_gb": 12.0,
+    "colab_profile": "T4 GPU (default colab profile, 1x T4, sm_75)"
+  },
+  "status": "success",
+  "timestamp": "2026-12-28T14:30:14Z",
+  "runs": [
+    {
+      "prompt_tokens": 62,
+      "gen_tokens": 128,
+      "ttft_s": 3.011,
+      "gen_tok_per_s": 28.7253,
+      "total_tok_per_s": 25.4453,
+      "load_time_s": 121.9,
+      "peak_vram_gb": 13.677
+    },
+    {
+      "prompt_tokens": 54,
+      "gen_tokens": 128,
+      "ttft_s": 0.7735,
+      "gen_tok_per_s": 32.0617,
+      "total_tok_per_s": 38.1885,
+      "load_time_s": 121.9,
+      "peak_vram_gb": 13.677
+    },
+    {
+      "prompt_tokens": 68,
+      "gen_tokens": 128,
+      "ttft_s": 1.0083,
+      "gen_tok_per_s": 34.7409,
+      "total_tok_per_s": 41.7665,
+      "load_time_s": 121.9,
+      "peak_vram_gb": 13.689
+    }
+  ],
+  "summary": {
+    "avg_gen_tok_per_s": 31.8426,
+    "avg_ttft_s": 1.5976,
+    "avg_total_tok_per_s": 35.1334
+  },
+  "notes": "Prebuilt Strata v0.2.44 (build 0.1.96) + q4_lite engine 0.1.94 (linux-x86_64-cuda-cuda13) ran Qwen4-35B-A3B Compact + PLE-Q4 + DFlash-2 cleanly on Google Colab 1x NVIDIA Tesla T4 (sm_75, CUDA 13.0, Driver 580.82.07, 15.36 GB VRAM, 12 GiB CPU RAM with 0 swap) without OOMing. Unlike the 8 GB RTX 3070 Ti P07 setup (which converts AtomicChat AD-IQ2 into a pack-trunk40 layout and runs via strata_openai_shim.py), Strata 0.2.44 natively supports the qwen4-35b-a3b family (Compact/Balanced/Ultra .strata builds from strata-engine/Qwen4-35B-A3B-Strata) and DFlash-2 drafting (--drafting dflash2). On the 12 GiB host RAM T4 VM, Strata automatically held 7,391 hot MoE experts in VRAM (8.45 GiB), spilled 4,649 experts to a Q4S page-locked host RAM tier (4.86 GiB), streamed PLE-Q4 from disk via --ple-io direct, disabled the conversation cache due to RAM headroom, and loaded the DFlash-2 Q4_0 drafter (634 MiB VRAM + 220.6 MiB draft head). Served on port 8081 (Colab occupies port 8080) with --context 16k --kv int8 --vision off --drafting dflash2 --effort off --ple q4. Measured via streaming POST /v1/chat/completions (max_tokens=128, temperature=0.0, unique per-request nonces) after 1 warmup (32 max_tokens). Peak VRAM was 13.689 GB (13689 / 15360 MiB); decode expert cache hit rate was 99.7%-100.0%, and DFlash-2 accepted 78/110, 74/122, and 75/167 drafts across the 3 runs."
+}
