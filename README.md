@@ -1,0 +1,132 @@
+# local-ai-benchmark
+
+A lightweight framework for tracking speed benchmarks of open-source / local AI
+engines and models running on Google Colab via the `colab` CLI. Each benchmark
+lives in its own directory under `benchmarks/` and records hardware, run-level
+timings, and a summary in a standard JSON file so results can be compared at a
+glance.
+
+## Purpose
+
+- Keep reproducible records of local AI inference performance (TTFT, generation
+  throughput, total throughput, load time, peak VRAM) measured on Colab.
+- Standardize result files with a JSON Schema.
+- Summarize every benchmark in the repository as one Markdown comparison table.
+
+This repository only tracks benchmark definitions, schemas, and results. It does
+not launch or manage Colab sessions itself.
+
+## Directory layout
+
+```text
+.
+├── README.md
+├── benchmarks/
+│   └── <target>/
+│       ├── results.json        # required, conforms to schemas/result.schema.json
+│       └── ...                 # optional per-target setup scripts/notes
+├── schemas/
+│   └── result.schema.json      # JSON Schema (draft 2020-12) for results.json
+├── scripts/
+│   └── summarize.py            # build the Markdown comparison table
+└── tests/
+    └── test_summarize.py       # unittest coverage for summarize.py
+```
+
+`<target>` is a short slug for the thing being benchmarked, for example
+`ollama-llama3-8b` or `llama-cpp-qwen2.5-7b`.
+
+## Summarizing results
+
+Python 3 standard library only; no external dependencies.
+
+```sh
+python3 scripts/summarize.py
+```
+
+By default the script scans `benchmarks/*/results.json` relative to the
+repository root. It prints a Markdown table with the columns:
+
+`Target | Model | GPU | Gen tok/s | TTFT | Total tok/s | Peak VRAM | Status`
+
+You can point it at another directory:
+
+```sh
+python3 scripts/summarize.py --benchmarks-dir path/to/benchmarks
+```
+
+## Adding a new benchmark
+
+1. Create a directory under `benchmarks/` named after the target:
+
+   ```sh
+   mkdir -p benchmarks/<target>
+   ```
+
+2. Write `benchmarks/<target>/results.json` following
+   `schemas/result.schema.json`. Required top-level fields:
+
+   - `target` — benchmark target slug/name
+   - `repo_url` — source repository URL for the engine/model
+   - `model` — model name and tag
+   - `engine` — inference engine name/version
+   - `hardware` — `gpu`, `vram_gb`, `cpu_ram_gb`, `colab_profile`
+   - `status` — `"success"`, `"failed"`, or `"partial"`
+   - `timestamp` — ISO-8601 date-time of the run
+   - `runs` — array of per-run measurements:
+     `prompt_tokens`, `gen_tokens`, `ttft_s`, `gen_tok_per_s`,
+     `total_tok_per_s`, `load_time_s`, `peak_vram_gb`
+   - `summary` — averages: `avg_gen_tok_per_s`, `avg_ttft_s`,
+     `avg_total_tok_per_s`
+   - `notes` — free-form notes (may be empty)
+
+   Minimal example:
+
+   ```json
+   {
+     "target": "ollama-llama3-8b",
+     "repo_url": "https://github.com/ollama/ollama",
+     "model": "llama3:8b",
+     "engine": "ollama 0.5.0",
+     "hardware": {
+       "gpu": "NVIDIA T4",
+       "vram_gb": 15,
+       "cpu_ram_gb": 12.7,
+       "colab_profile": "T4 GPU"
+     },
+     "status": "success",
+     "timestamp": "2026-01-15T12:30:00Z",
+     "runs": [
+       {
+         "prompt_tokens": 128,
+         "gen_tokens": 256,
+         "ttft_s": 0.42,
+         "gen_tok_per_s": 38.5,
+         "total_tok_per_s": 30.2,
+         "load_time_s": 4.8,
+         "peak_vram_gb": 5.9
+       }
+     ],
+     "summary": {
+       "avg_gen_tok_per_s": 38.5,
+       "avg_ttft_s": 0.42,
+       "avg_total_tok_per_s": 30.2
+     },
+     "notes": "Measured with default Ollama settings."
+   }
+   ```
+
+3. (Optional) Keep any target-specific Colab notebook, setup script, or command
+   log alongside `results.json` inside `benchmarks/<target>/`.
+
+4. Run the summarizer and include the new row:
+
+   ```sh
+   python3 scripts/summarize.py
+   ```
+
+5. Run the tests:
+
+   ```sh
+   python3 -m unittest discover -s tests -v
+   ```

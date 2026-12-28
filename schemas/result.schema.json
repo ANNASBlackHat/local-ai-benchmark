@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/local-ai-benchmark/result.schema.json",
+  "title": "Local AI Benchmark Result",
+  "description": "Schema for benchmarks/<target>/results.json files.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "target",
+    "repo_url",
+    "model",
+    "engine",
+    "hardware",
+    "status",
+    "timestamp",
+    "runs",
+    "summary",
+    "notes"
+  ],
+  "properties": {
+    "target": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Benchmark target slug or name."
+    },
+    "repo_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Source repository URL for the engine or model."
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Model name and tag that was benchmarked."
+    },
+    "engine": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Inference engine name and version."
+    },
+    "hardware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gpu", "vram_gb", "cpu_ram_gb", "colab_profile"],
+      "properties": {
+        "gpu": {
+          "type": "string",
+          "description": "GPU model, e.g. NVIDIA T4."
+        },
+        "vram_gb": {
+          "type": "number",
+          "minimum": 0,
+          "description": "GPU VRAM in gigabytes."
+        },
+        "cpu_ram_gb": {
+          "type": "number",
+          "minimum": 0,
+          "description": "System RAM in gigabytes."
+        },
+        "colab_profile": {
+          "type": "string",
+          "description": "Colab runtime profile, e.g. T4 GPU or CPU."
+        }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["success", "failed", "partial"],
+      "description": "Overall benchmark outcome."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 date-time when the benchmark was recorded."
+    },
+    "runs": {
+      "type": "array",
+      "description": "Per-run timing and memory measurements.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt_tokens",
+          "gen_tokens",
+          "ttft_s",
+          "gen_tok_per_s",
+          "total_tok_per_s",
+          "load_time_s",
+          "peak_vram_gb"
+        ],
+        "properties": {
+          "prompt_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of prompt tokens."
+          },
+          "gen_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of generated tokens."
+          },
+          "ttft_s": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Time to first token in seconds."
+          },
+          "gen_tok_per_s": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Generation throughput in tokens per second."
+          },
+          "total_tok_per_s": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Total throughput (prompt + generation) in tokens per second."
+          },
+          "load_time_s": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Model load time in seconds."
+          },
+          "peak_vram_gb": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Peak GPU VRAM usage in gigabytes."
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "avg_gen_tok_per_s",
+        "avg_ttft_s",
+        "avg_total_tok_per_s"
+      ],
+      "properties": {
+        "avg_gen_tok_per_s": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Average generation throughput in tokens per second."
+        },
+        "avg_ttft_s": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Average time to first token in seconds."
+        },
+        "avg_total_tok_per_s": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Average total throughput in tokens per second."
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free-form notes about the benchmark, setup, or caveats."
+    }
+  }
+}
