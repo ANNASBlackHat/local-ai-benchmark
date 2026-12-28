@@ -1,0 +1,49 @@
+{
+  "target": "qwen3.8-27b",
+  "repo_url": "https://github.com/prithwiraj84/Qwen-3.8-27B-Kaggle-2xT4-Continue-extension",
+  "model": "unsloth/Qwen3.8-27B-GGUF Qwen3.8-27B-UD-Q4_K_M.gguf (Q4_K_M, 15.43 GiB)",
+  "engine": "llama.cpp llama-server build b13748 (version 1.2.0-dev, commit b95d4dc4c), prebuilt ubuntu-cuda-12.8-x64 + cudart",
+  "hardware": {
+    "gpu": "NVIDIA Tesla T4",
+    "vram_gb": 15.36,
+    "cpu_ram_gb": 12.0,
+    "colab_profile": "T4 GPU (default colab profile, 1x T4)"
+  },
+  "status": "success",
+  "timestamp": "2026-12-28T12:40:44Z",
+  "runs": [
+    {
+      "prompt_tokens": 81,
+      "gen_tokens": 128,
+      "ttft_s": 1.2553,
+      "gen_tok_per_s": 5.2771,
+      "total_tok_per_s": 8.2535,
+      "load_time_s": 65.097,
+      "peak_vram_gb": 14.495
+    },
+    {
+      "prompt_tokens": 81,
+      "gen_tokens": 128,
+      "ttft_s": 1.4504,
+      "gen_tok_per_s": 5.1169,
+      "total_tok_per_s": 7.9553,
+      "load_time_s": 65.097,
+      "peak_vram_gb": 14.495
+    },
+    {
+      "prompt_tokens": 81,
+      "gen_tokens": 128,
+      "ttft_s": 1.3696,
+      "gen_tok_per_s": 5.371,
+      "total_tok_per_s": 8.3546,
+      "load_time_s": 65.097,
+      "peak_vram_gb": 14.495
+    }
+  ],
+  "summary": {
+    "avg_gen_tok_per_s": 5.255,
+    "avg_ttft_s": 1.3584,
+    "avg_total_tok_per_s": 8.1878
+  },
+  "notes": "Qwen3.8-27B Q4_K_M (unsloth UD-Q4_K_M, 15.43 GiB) RAN successfully on a single Colab Tesla T4 (15.36 GB VRAM, 12 GiB RAM, 2 vCPU, 113 GB disk) using llama-server b13748 prebuilt CUDA 12.8 binary with -ngl 64 -c 2048 --parallel 1 -b 2048 -ub 512 --flash-attn on --cache-type-k q4_0 --cache-type-v q4_0 --jinja --no-warmup. Model loaded (mmap from disk) in 65.1 s; peak VRAM was 14843 MiB (14.495 GiB), leaving ~517 MiB headroom, no OOM. Measured via streaming /v1/chat/completions with cache_prompt=false, temperature 0, seed 42, max_tokens=128 after 1 warmup (32 tokens): one 81-token prompt per run; gen_tok_per_s = (gen_tokens-1)/(last_first_token_delta); total_tok_per_s = (prompt+gen)/request_elapsed; ttft_s = first token delta arrival. Thinking mode left at model default (reasoning tokens counted in generation). Upstream repo's Kaggle config used source build for sm_75, 2x T4, -ngl 999, -c 131072, MTP speculative decoding; on 1x T4 we used the prebuilt CUDA 12.8 binary, -c 2048 and no MTP. Colab infra occupied port 8080, so server ran on 127.0.0.1:8090. Observed GPU utilization ~45-65% during decode."
+}
