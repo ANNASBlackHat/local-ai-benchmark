@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# macOS / OS
+.DS_Store
+Thumbs.db
+
+# Model weights & large artifacts
+*.gguf
+*.strata
+*.weights
+*.safetensors
+*.bin
+*.pt
+*.pth
+
+# Logs & temp
+*.log
+tmp/
+.env
