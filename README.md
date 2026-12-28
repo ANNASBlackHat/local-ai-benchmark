@@ -49,11 +49,42 @@ repository root. It prints a Markdown table with the columns:
 
 `Target | Model | GPU | Gen tok/s | TTFT | Total tok/s | Peak VRAM | Status`
 
+If any target directory also contains an `eval.json` produced by
+`scripts/run_eval.py`, two extra columns are appended:
+
+`... | Eval Score | Eval Wall`
+
+where `Eval Score` is `pass_count/total_count` (for example `6/7`) and
+`Eval Wall` is `total_wall_time_s` (for example `42.1s`). Targets without an
+`eval.json` show `n/a` in those columns; when no `eval.json` exists anywhere the
+table keeps its original columns.
+
 You can point it at another directory:
 
 ```sh
 python3 scripts/summarize.py --benchmarks-dir path/to/benchmarks
 ```
+
+## Quality + Speed evaluation suite
+
+`scripts/run_eval.py` runs 7 deterministic tasks (two subprocess-validated
+bugfixes, two strict JSON schema tasks, an ~8K-token needle-in-codebase TTFT
+task, a two-turn `parse_semver` repair task, and a strict raw-code-only task)
+against any OpenAI-compatible streaming endpoint:
+
+```sh
+python3 scripts/run_eval.py \
+  --base-url http://127.0.0.1:8081/v1 \
+  --model my-model \
+  --output benchmarks/<target>/eval.json
+```
+
+Optional flags: `--api-key` (default `dummy`), `--timeout` (default `120`),
+`--max-tokens` (default `2048`). The output JSON records per-task `passed`,
+`wall_time_s`, `ttft_s`, token counts, `gen_tok_per_s`, and `error`, plus an
+aggregate `summary` with `pass_count`, `total_count`, `pass_rate`,
+`total_wall_time_s`, `avg_wall_time_s`, `avg_gen_tok_per_s`, `avg_ttft_s`, and
+`needle_8k_ttft_s`. Task definitions live in `evals/tasks.py`.
 
 ## Adding a new benchmark
 

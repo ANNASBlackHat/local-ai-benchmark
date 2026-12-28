@@ -26,6 +26,8 @@ COLUMNS = [
     "Status",
 ]
 
+EVAL_COLUMNS = ["Eval Score", "Eval Wall"]
+
 
 def _is_number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
@@ -101,6 +103,7 @@ def load_results(benchmarks_dir: Path) -> list[dict[str, Any]]:
         record = dict(data)
         if not isinstance(record.get("target"), str) or not record["target"].strip():
             record["target"] = result_path.parent.name
+        record["_eval"] = _load_eval(result_path.parent / "eval.json")
         records.append(record)
 
     records.sort(
@@ -112,7 +115,79 @@ def load_results(benchmarks_dir: Path) -> list[dict[str, Any]]:
     return records
 
 
-def render_row(data: dict[str, Any]) -> list[str]:
+def _load_eval(eval_path: Path) -> dict[str, Any] | None:
+    """Load a sibling eval.json if present and valid, else None."""
+    if not eval_path.is_file():
+        return None
+    try:
+        with eval_path.open("r", encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        print(f"warning: skipping {eval_path}: {exc}", file=sys.stderr)
+        return None
+    if not isinstance(data, dict):
+        print(
+            f"warning: skipping {eval_path}: top-level JSON value is not an object",
+            file=sys.stderr,
+        )
+        return None
+    return data
+
+
+def _has_eval_files(benchmarks_dir: Path) -> bool:
+    if not benchmarks_dir.is_dir():
+        return False
+    return any(path.is_file() for path in benchmarks_dir.glob("*/eval.json"))
+
+
+def _fmt_eval_score(eval_data: Any) -> str:
+    if not isinstance(eval_data, dict):
+        return "n/a"
+    summary = eval_data.get("summary")
+    pass_count: Any = None
+    total_count: Any = None
+    if isinstance(summary, dict):
+        pass_count = summary.get("pass_count")
+        total_count = summary.get("total_count")
+    if not (isinstance(pass_count, int) and not isinstance(pass_count, bool)):
+        pass_count = None
+    if not (isinstance(total_count, int) and not isinstance(total_count, bool)):
+        total_count = None
+    if pass_count is None or total_count is None or total_count <= 0:
+        tasks = eval_data.get("tasks")
+        if isinstance(tasks, list) and tasks:
+            pass_count = sum(
+                1 for item in tasks if isinstance(item, dict) and item.get("passed") is True
+            )
+            total_count = len(tasks)
+    if pass_count is None or total_count is None or total_count <= 0:
+        return "n/a"
+    return f"{pass_count}/{total_count}"
+
+
+def _fmt_eval_wall(eval_data: Any) -> str:
+    if not isinstance(eval_data, dict):
+        return "n/a"
+    total_wall: Any = None
+    summary = eval_data.get("summary")
+    if isinstance(summary, dict) and _is_number(summary.get("total_wall_time_s")):
+        total_wall = float(summary["total_wall_time_s"])
+    if total_wall is None:
+        tasks = eval_data.get("tasks")
+        if isinstance(tasks, list):
+            values = [
+                float(item["wall_time_s"])
+                for item in tasks
+                if isinstance(item, dict) and _is_number(item.get("wall_time_s"))
+            ]
+            if values:
+                total_wall = sum(values)
+    if total_wall is None:
+        return "n/a"
+    return f"{total_wall:.1f}s"
+
+
+def render_row(data: dict[str, Any], include_eval: bool = False) -> list[str]:
     hardware = data.get("hardware") if isinstance(data.get("hardware"), dict) else {}
     runs = data.get("runs")
 
@@ -125,7 +200,7 @@ def render_row(data: dict[str, Any]) -> list[str]:
     avg_total = _summary_value(data, "avg_total_tok_per_s", "total_tok_per_s")
     peak_vram = _peak_vram(runs)
 
-    return [
+    row = [
         _clean_text(data.get("target")),
         _clean_text(model),
         _clean_text(hardware.get("gpu")),
@@ -135,20 +210,26 @@ def render_row(data: dict[str, Any]) -> list[str]:
         _fmt_num(peak_vram, digits=1, suffix=" GB"),
         _clean_text(data.get("status")),
     ]
+    if include_eval:
+        eval_data = data.get("_eval")
+        row.extend([_fmt_eval_score(eval_data), _fmt_eval_wall(eval_data)])
+    return row
 
 
-def build_table(records: Iterable[dict[str, Any]]) -> str:
+def build_table(records: Iterable[dict[str, Any]], include_eval: bool = False) -> str:
+    columns = COLUMNS + EVAL_COLUMNS if include_eval else COLUMNS
     lines = [
-        "| " + " | ".join(COLUMNS) + " |",
-        "| " + " | ".join("---" for _ in COLUMNS) + " |",
+        "| " + " | ".join(columns) + " |",
+        "| " + " | ".join("---" for _ in columns) + " |",
     ]
     for data in records:
-        lines.append("| " + " | ".join(render_row(data)) + " |")
+        lines.append("| " + " | ".join(render_row(data, include_eval=include_eval)) + " |")
     return "\n".join(lines)
 
 
 def summarize(benchmarks_dir: Path) -> str:
-    return build_table(load_results(benchmarks_dir))
+    records = load_results(benchmarks_dir)
+    return build_table(records, include_eval=_has_eval_files(benchmarks_dir))
 
 
 def main(argv: list[str] | None = None) -> int:
