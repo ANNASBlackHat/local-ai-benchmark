@@ -1,0 +1,106 @@
+{
+  "benchmark": "nano-inkling-colab",
+  "repo": "https://github.com/brillard1/nano-inkling",
+  "repo_commit": "b1e09660248634bd902e74192e5a97482ec736f7",
+  "model": "thinkingmachines/Inkling-2-Mini (rev 5703cc202c340ac1bfcaa761345d5fd4cfc1d21c) + intuit/Inkling-2-Mini-dspark (rev 35d4bae4291d95dda9170c02b970c7d999baea06)",
+  "date_utc": "2026-12-28",
+  "status": "failed_unsupported_gpu",
+  "ran": false,
+  "summary": "nano-inkling could not run inference on the only Colab GPU that could be allocated (Tesla T4, sm_75). A100, L4, G4 and H100 were rejected for lack of quota/entitlement on all three available CLI profiles (default `colab`, `colab-uniqlocal`, `colab-onepercent`). nano-inkling requires sm_80+ (tested on A100/H100/L40S/A4000); on T4 it fails both in upstream cuBLAS bf16->fp32 matmuls and in Triton kernels that emit .bf16 PTX requiring sm_80. No tokens/sec numbers could be measured.",
+  "accelerator_attempts": [
+    {"profile": "colab", "gpu": "A100", "result": "rejected: no quota/entitlement for accelerator"},
+    {"profile": "colab", "gpu": "L4", "result": "rejected: no quota/entitlement for accelerator"},
+    {"profile": "colab", "gpu": "G4", "result": "rejected: no quota/entitlement for accelerator"},
+    {"profile": "colab", "gpu": "H100", "result": "rejected: no quota/entitlement for accelerator"},
+    {"profile": "colab", "gpu": "T4", "result": "allocated (session READY), but hardware is sm_75 and unsupported by nano-inkling"},
+    {"profile": "colab-uniqlocal", "gpu": "A100", "result": "rejected: no quota/entitlement for accelerator"},
+    {"profile": "colab-uniqlocal", "gpu": "L4", "result": "rejected: no quota/entitlement for accelerator"},
+    {"profile": "colab-uniqlocal", "gpu": "G4", "result": "rejected: no quota/entitlement for accelerator"},
+    {"profile": "colab-uniqlocal", "gpu": "H100", "result": "rejected: no quota/entitlement for accelerator"},
+    {"profile": "colab-onepercent", "gpu": "A100", "result": "rejected: no quota/entitlement for accelerator"},
+    {"profile": "colab-onepercent", "gpu": "L4", "result": "rejected: no quota/entitlement for accelerator"},
+    {"profile": "colab-onepercent", "gpu": "G4", "result": "rejected: no quota/entitlement for accelerator"},
+    {"profile": "colab-onepercent", "gpu": "H100", "result": "rejected: no quota/entitlement for accelerator"}
+  ],
+  "gpu_profile_used": "default `colab` profile, --gpu T4",
+  "hardware": {
+    "gpu": "NVIDIA Tesla T4",
+    "gpu_compute_capability": "7.5 (sm_75, Turing)",
+    "gpu_vram_gb": 15.36,
+    "driver_version": "580.82.07",
+    "cuda_driver_version": "13.0",
+    "nvcc_version": "13.0 (V13.0.88)",
+    "cpu_ram_gb": 12,
+    "disk_gb": 113,
+    "os": "Ubuntu 24.04.5 LTS",
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "triton": "3.8.0",
+    "transformers": "5.27.1"
+  },
+  "steps": {
+    "colab_cli_available": true,
+    "clone": "succeeded (commit b1e09660248634bd902e74192e5a97482ec736f7)",
+    "install": {
+      "command": "cd /content/nano-inkling && pip install -e . --extra-index-url https://download.pytorch.org/whl/cu126",
+      "result": "succeeded",
+      "elapsed_s": 21.1,
+      "note": "installed nano-inkling 0.1.0, huggingface_hub 2.7.0, transformers 5.27.1, kernels 0.19.3; torch 2.14.1+cu130 already present; pip warned datasets 5.0.1 wants huggingface-hub<2.0"
+    },
+    "cli_help": "nano-inkling --help worked; subcommands: download, chat, generate, serve",
+    "download": {
+      "command": "nano-inkling download",
+      "result": "succeeded",
+      "size": "20 GB in ~/.cache/huggingface",
+      "note": "model + drafter fetched; completed in under ~30 s"
+    },
+    "inference": {
+      "result": "failed on T4 (sm_75)",
+      "gpu_mem_arg": "12GB",
+      "spec": "auto (CPU-expert mode, FP8 dense weights)"
+    }
+  },
+  "metrics": {
+    "model_load_time_s": null,
+    "ttft_s": null,
+    "decode_tokens_per_sec": null,
+    "end_to_end_tokens_per_sec": null,
+    "peak_gpu_vram_gb": null,
+    "warmup_runs_completed": 0,
+    "timed_runs_completed": 0
+  },
+  "failure": {
+    "root_cause": "nano-inkling targets NVIDIA compute capability >= 8.0 (sm_80). The only allocatable Colab accelerator is Tesla T4 (sm_75). load_session() itself warns 'only sm_80 (A100) and sm_90 (H100) are tested' and proceeds, then fails during its internal warm-up generation.",
+    "errors": [
+      {
+        "stage": "upstream code, first prefill warm-up during load_session",
+        "type": "RuntimeError",
+        "message": "gemm input type at::BFloat16 and output type float is only supported for CUDA devices with compute capability 8.0 or higher",
+        "location": "nano_inkling/kernels/moe.py:740 route() -> torch.mm(bf16, bf16, out_dtype=torch.float32)"
+      },
+      {
+        "stage": "after locally patching the 4 cuBLAS bf16->fp32 matmuls (moe.py, fused_ops.py, prefill_ops.py) to fp32 on the Colab VM",
+        "type": "Triton/ptxas compile error",
+        "message": "ptxas ... error : Feature '.bf16' requires .target sm_80 or higher; Feature 'cvt.bf16.f32' requires .target sm_80 or higher; ptxas fatal : Ptx assembly aborted due to errors",
+        "location": "Triton kernel compilation (bf16 tl.dot / bf16 conversions in nano_inkling/kernels)"
+      }
+    ],
+    "notes": "The cuBLAS error is a small patch, but the Triton kernels emit .bf16 PTX that ptxas refuses to assemble for sm_75; porting all kernels to fp16/fp32 would be a substantial fork of the engine and would not represent upstream nano-inkling, so it was not attempted. No full-GPU mode is possible either: the model needs ~30 GB VRAM and T4 has 15.36 GB."
+  },
+  "cleanup": {
+    "command": "colab stop -s nano-inkling",
+    "result": "session terminated; `colab sessions` reports no active sessions"
+  },
+  "commands_used": [
+    "colab new -s nano-inkling --gpu A100   # rejected (default profile)",
+    "colab new -s nano-inkling --gpu L4     # rejected (default profile)",
+    "colab new -s nano-inkling --gpu T4     # allocated",
+    "colab exec -s nano-inkling --timeout 0 -f <script>",
+    "git clone https://github.com/brillard1/nano-inkling /content/nano-inkling",
+    "cd /content/nano-inkling && pip install -e . --extra-index-url https://download.pytorch.org/whl/cu126",
+    "nano-inkling --help",
+    "nano-inkling download",
+    "colab stop -s nano-inkling",
+    "colab sessions"
+  ]
+}
