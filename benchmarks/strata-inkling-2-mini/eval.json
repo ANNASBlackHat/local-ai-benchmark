@@ -1,0 +1,94 @@
+{
+  "target_model": "inkling-2-mini-sq-10",
+  "base_url": "http://127.0.0.1:8081/v1",
+  "timestamp": "2026-12-28T16:32:43Z",
+  "summary": {
+    "pass_count": 6,
+    "total_count": 7,
+    "pass_rate": 0.857143,
+    "total_wall_time_s": 258.067764,
+    "avg_wall_time_s": 36.866823,
+    "avg_gen_tok_per_s": 49.5701,
+    "avg_ttft_s": 5.291709,
+    "needle_8k_ttft_s": 28.965433
+  },
+  "tasks": [
+    {
+      "name": "bugfix_1",
+      "description": "Fix subtle edge-case bug in merge_ranges",
+      "passed": true,
+      "wall_time_s": 15.424695,
+      "ttft_s": 1.236622,
+      "prompt_tokens": 482,
+      "completion_tokens": 944,
+      "gen_tok_per_s": 66.5348,
+      "error": null
+    },
+    {
+      "name": "bugfix_2",
+      "description": "Fix parsing bug in INI parser",
+      "passed": true,
+      "wall_time_s": 39.445487,
+      "ttft_s": 1.891382,
+      "prompt_tokens": 779,
+      "completion_tokens": 1908,
+      "gen_tok_per_s": 50.8067,
+      "error": null
+    },
+    {
+      "name": "json_1",
+      "description": "Extract strict deployment config JSON",
+      "passed": true,
+      "wall_time_s": 6.240584,
+      "ttft_s": 1.178821,
+      "prompt_tokens": 377,
+      "completion_tokens": 325,
+      "gen_tok_per_s": 64.2069,
+      "error": null
+    },
+    {
+      "name": "json_2",
+      "description": "Produce strict multi-step tool-call plan JSON",
+      "passed": true,
+      "wall_time_s": 4.413456,
+      "ttft_s": 0.904397,
+      "prompt_tokens": 219,
+      "completion_tokens": 224,
+      "gen_tok_per_s": 63.8348,
+      "error": null
+    },
+    {
+      "name": "needle_8k",
+      "description": "Find buried config token in ~8K-token code context",
+      "passed": true,
+      "wall_time_s": 36.833367,
+      "ttft_s": 28.965433,
+      "prompt_tokens": 11977,
+      "completion_tokens": 142,
+      "gen_tok_per_s": 18.0479,
+      "error": null
+    },
+    {
+      "name": "multiturn_2",
+      "description": "Fix parse_semver edge case after simulated AssertionError",
+      "passed": false,
+      "wall_time_s": 140.295276,
+      "ttft_s": 1.745577,
+      "prompt_tokens": 2693,
+      "completion_tokens": 4095,
+      "gen_tok_per_s": 29.7651,
+      "error": "    self.assertEqual(fn(\"1.2.3-alpha\"), (1, 2, 3, \"alpha\")) |     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | AssertionError: None != (1, 2, 3, 'alpha') | ---------------------------------------------------------------------- | Ran 3 tests in 0.001s | FAILED (failures=2)"
+    },
+    {
+      "name": "format_strict",
+      "description": "Output raw Python only for is_valid_ipv4",
+      "passed": true,
+      "wall_time_s": 15.414899,
+      "ttft_s": 1.119731,
+      "prompt_tokens": 183,
+      "completion_tokens": 769,
+      "gen_tok_per_s": 53.7944,
+      "error": null
+    }
+  ]
+}
