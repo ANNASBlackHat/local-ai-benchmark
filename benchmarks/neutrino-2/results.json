@@ -1,0 +1,83 @@
+{
+  "target": "neutrino-2",
+  "repo_url": "https://huggingface.co/shurenberg23/Neutrino-2-GGUF",
+  "model": "FermionResearch/Neutrino-2 + FermionResearch/Neutrino-2-Draft (via fermion-research 0.3.44; shurenberg23/Neutrino-2-GGUF packed GGUF incompatible with llama.cpp b13748)",
+  "engine": "fermion-research 0.3.44 (CUDA backend, BF16 KV cache, 32K ctx, draft-chain speculative decoding; llama.cpp b13748 failed to load GGUF)",
+  "hardware": {
+    "gpu": "NVIDIA Tesla T4",
+    "vram_gb": 15.36,
+    "cpu_ram_gb": 12.0,
+    "colab_profile": "T4 GPU (default colab profile, 1x T4, sm_75)"
+  },
+  "status": "success",
+  "timestamp": "2026-12-28T13:28:28Z",
+  "runs": [
+    {
+      "prompt_tokens": 74,
+      "gen_tokens": 128,
+      "ttft_s": 0.3552,
+      "gen_tok_per_s": 50.4851,
+      "total_tok_per_s": 70.3496,
+      "load_time_s": 19.125,
+      "peak_vram_gb": 7.544
+    },
+    {
+      "prompt_tokens": 75,
+      "gen_tokens": 128,
+      "ttft_s": 0.354,
+      "gen_tok_per_s": 52.5815,
+      "total_tok_per_s": 73.3006,
+      "load_time_s": 19.125,
+      "peak_vram_gb": 7.544
+    },
+    {
+      "prompt_tokens": 74,
+      "gen_tokens": 128,
+      "ttft_s": 0.3954,
+      "gen_tok_per_s": 51.7983,
+      "total_tok_per_s": 70.9436,
+      "load_time_s": 19.125,
+      "peak_vram_gb": 7.544
+    }
+  ],
+  "summary": {
+    "avg_gen_tok_per_s": 51.6216,
+    "avg_ttft_s": 0.3682,
+    "avg_total_tok_per_s": 71.5313
+  },
+  "nospec_runs": [
+    {
+      "prompt_tokens": 74,
+      "gen_tokens": 128,
+      "ttft_s": 0.3164,
+      "gen_tok_per_s": 37.4824,
+      "total_tok_per_s": 54.5247,
+      "load_time_s": 23.64,
+      "peak_vram_gb": 6.896
+    },
+    {
+      "prompt_tokens": 73,
+      "gen_tokens": 128,
+      "ttft_s": 0.3166,
+      "gen_tok_per_s": 37.4605,
+      "total_tok_per_s": 54.2132,
+      "load_time_s": 23.64,
+      "peak_vram_gb": 6.896
+    },
+    {
+      "prompt_tokens": 73,
+      "gen_tokens": 128,
+      "ttft_s": 0.3254,
+      "gen_tok_per_s": 37.2801,
+      "total_tok_per_s": 53.8498,
+      "load_time_s": 23.64,
+      "peak_vram_gb": 6.896
+    }
+  ],
+  "nospec_summary": {
+    "avg_gen_tok_per_s": 37.4077,
+    "avg_ttft_s": 0.3195,
+    "avg_total_tok_per_s": 54.1959
+  },
+  "notes": "shurenberg23/Neutrino-2-GGUF (neutrino-2-packed.gguf 4.9G, neutrino-2-draft.gguf 234M) failed to load in upstream llama.cpp b13748 prebuilt CUDA 12.8: packed GGUF failed with 'check_tensor_dims: tensor output.weight not found' and draft GGUF failed with 'check_tensor_dims: tensor blk.0.ctx_mix.weight has wrong shape; expected 4, got 2304, 4, 1, 1'. Installing fermion-research==0.3.44 worked on Colab Tesla T4 (sm_75). Passing the GGUF directly to fermion with --allow-legacy-gguf failed with 'unknown magic b\"GGUF\" (want TRTC/QRB8/QRL8)', whereas 'fermion serve neutrino-2' downloaded FermionResearch/Neutrino-2 + FermionResearch/Neutrino-2-Draft and ran cleanly on 1x T4. Primary runs used speculative decoding (draft-chain, --ctx 32k --effort medium --temperature 0.0): avg 51.62 gen tok/s, 71.53 total tok/s, 0.368 s TTFT, 7.544 GiB peak VRAM. Baseline --no-spec runs averaged 37.41 gen tok/s, 54.20 total tok/s, 0.320 s TTFT, 6.896 GiB peak VRAM (+38.0% decode speedup from draft-chain). Measured via streaming /v1/chat/completions with unique per-request nonces (cached_prompt_tokens=0) after 1 warmup (32 tokens); gen_tok_per_s = (gen_tokens-1)/(last_first_token_delta)."
+}
