@@ -1,0 +1,49 @@
+{
+  "target": "strata-inkling-2-mini",
+  "repo_url": "https://github.com/Niko1221/Strata",
+  "model": "strata-engine/Inkling-2-Mini-Strata (Inkling-2-Mini-SQ-10.strata, 10.47 GB + DFlash 2 drafter)",
+  "engine": "Strata 0.2.44 (build 0.1.96) + strata-inkling 0.1.83 (linux-x86_64-cuda-cuda13, FP8 KV cache, 128K ctx, DFlash 2 drafting)",
+  "hardware": {
+    "gpu": "NVIDIA Tesla T4",
+    "vram_gb": 15.36,
+    "cpu_ram_gb": 12.0,
+    "colab_profile": "T4 GPU (default colab profile, 1x T4, sm_75)"
+  },
+  "status": "success",
+  "timestamp": "2026-12-28T13:57:18Z",
+  "runs": [
+    {
+      "prompt_tokens": 71,
+      "gen_tokens": 128,
+      "ttft_s": 0.6503,
+      "gen_tok_per_s": 44.8163,
+      "total_tok_per_s": 57.1166,
+      "load_time_s": 40.35,
+      "peak_vram_gb": 12.331
+    },
+    {
+      "prompt_tokens": 72,
+      "gen_tokens": 128,
+      "ttft_s": 0.659,
+      "gen_tok_per_s": 43.5339,
+      "total_tok_per_s": 55.9236,
+      "load_time_s": 40.35,
+      "peak_vram_gb": 12.343
+    },
+    {
+      "prompt_tokens": 72,
+      "gen_tokens": 128,
+      "ttft_s": 0.651,
+      "gen_tok_per_s": 44.7656,
+      "total_tok_per_s": 57.3389,
+      "load_time_s": 40.35,
+      "peak_vram_gb": 12.343
+    }
+  ],
+  "summary": {
+    "avg_gen_tok_per_s": 44.3719,
+    "avg_ttft_s": 0.6534,
+    "avg_total_tok_per_s": 56.793
+  },
+  "notes": "Prebuilt Strata v0.2.44 (build 0.1.96) + strata-inkling 0.1.83 (linux-x86_64-cuda-cuda13) ran cleanly out of the box on Google Colab 1x NVIDIA Tesla T4 (sm_75, CUDA 13.0, Driver 580.82.07) without building from source. Chose Inkling-2-Mini-SQ-10.strata (10.47 GB, recommended for 12 GiB VRAM) over SQ-15 (14.35 GB) because 1x T4 has 15.36 GB VRAM and 12 GiB CPU RAM; all 3072 experts fit in GPU VRAM with 0 host offload (trunk=1.87 GB in 6.97s, experts=3072 VRAM / 0 host in 31.09s, DFlash 2 drafter in 2.29s -> 40.35s engine load; initial strata launch including one-time DFlash 2 drafting probe took 214.904s and measured 1.68x drafting speedup over 22 tok/s plain decoding). Served on port 8081 (Colab occupies port 8080) with --context 128k --vision off. Measured via streaming POST /v1/chat/completions (max_tokens=128, temperature=0.0, unique per-request nonces) after 1 warmup (32 tokens). Peak VRAM was 12.343 GB (12343 / 15360 MiB)."
+}
