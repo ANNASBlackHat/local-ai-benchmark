@@ -40,6 +40,32 @@ class SummarizeTest(unittest.TestCase):
         with (target_dir / "results.json").open("w", encoding="utf-8") as handle:
             json.dump(payload, handle)
 
+    def _write_eval(self, target: str, payload: dict) -> None:
+        target_dir = self.benchmarks_dir / target
+        target_dir.mkdir(parents=True, exist_ok=True)
+        with (target_dir / "eval.json").open("w", encoding="utf-8") as handle:
+            json.dump(payload, handle)
+
+    def _sample_eval(self, **overrides) -> dict:
+        data = {
+            "target_model": "test-model:7b",
+            "base_url": "http://127.0.0.1:8081/v1",
+            "timestamp": "2026-12-28T12:00:00Z",
+            "summary": {
+                "pass_count": 6,
+                "total_count": 7,
+                "pass_rate": 6 / 7,
+                "total_wall_time_s": 42.14,
+                "avg_wall_time_s": 6.02,
+                "avg_gen_tok_per_s": 45.0,
+                "avg_ttft_s": 0.35,
+                "needle_8k_ttft_s": 0.5,
+            },
+            "tasks": [],
+        }
+        data.update(overrides)
+        return data
+
     def _sample(self, target: str, **overrides) -> dict:
         data = {
             "target": target,
@@ -155,6 +181,58 @@ class SummarizeTest(unittest.TestCase):
             records = self.summarize.load_results(self.benchmarks_dir)
         self.assertEqual([record["target"] for record in records], ["good-target"])
         self.assertIn("skipping", stderr.getvalue())
+
+    def test_no_eval_columns_without_eval_json(self) -> None:
+        self._write_result("plain-target", self._sample("plain-target"))
+        output = self.summarize.summarize(self.benchmarks_dir)
+        header = output.splitlines()[0]
+        self.assertNotIn("Eval Score", header)
+        self.assertNotIn("Eval Wall", header)
+
+    def test_eval_columns_added_when_any_eval_json_exists(self) -> None:
+        self._write_result("alpha-target", self._sample("alpha-target"))
+        self._write_eval("alpha-target", self._sample_eval())
+        self._write_result("beta-target", self._sample("beta-target"))
+
+        output = self.summarize.summarize(self.benchmarks_dir)
+        lines = output.splitlines()
+        self.assertEqual(
+            lines[0],
+            "| Target | Model | GPU | Gen tok/s | TTFT | Total tok/s | Peak VRAM | Status | Eval Score | Eval Wall |",
+        )
+        self.assertTrue(
+            lines[2].endswith("| success | 6/7 | 42.1s |"),
+            msg=lines[2],
+        )
+        self.assertTrue(
+            lines[3].endswith("| success | n/a | n/a |"),
+            msg=lines[3],
+        )
+
+    def test_malformed_eval_json_skipped_with_n_a_columns(self) -> None:
+        self._write_result("broken-eval", self._sample("broken-eval"))
+        (self.benchmarks_dir / "broken-eval" / "eval.json").write_text(
+            "{not valid json", encoding="utf-8"
+        )
+
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            output = self.summarize.summarize(self.benchmarks_dir)
+        self.assertIn("Eval Score", output.splitlines()[0])
+        self.assertTrue(output.splitlines()[2].endswith("| success | n/a | n/a |"))
+        self.assertIn("skipping", stderr.getvalue())
+
+    def test_eval_columns_fall_back_to_task_counts_and_wall_times(self) -> None:
+        self._write_result("task-fallback", self._sample("task-fallback"))
+        payload = self._sample_eval()
+        del payload["summary"]
+        payload["tasks"] = [
+            {"name": "a", "passed": True, "wall_time_s": 1.25},
+            {"name": "b", "passed": False, "wall_time_s": 2.35},
+        ]
+        self._write_eval("task-fallback", payload)
+        output = self.summarize.summarize(self.benchmarks_dir)
+        self.assertTrue(output.splitlines()[2].endswith("| success | 1/2 | 3.6s |"))
 
     def test_cli_produces_markdown_table(self) -> None:
         self._write_result("cli-target", self._sample("cli-target"))
