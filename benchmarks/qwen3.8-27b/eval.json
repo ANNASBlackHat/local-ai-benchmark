@@ -1,0 +1,94 @@
+{
+  "target_model": "qwen3.8-27b",
+  "base_url": "http://127.0.0.1:8081/v1",
+  "timestamp": "2026-12-28T17:36:57Z",
+  "summary": {
+    "pass_count": 5,
+    "total_count": 7,
+    "pass_rate": 0.714286,
+    "total_wall_time_s": 2275.143721,
+    "avg_wall_time_s": 325.020532,
+    "avg_gen_tok_per_s": 4.7063,
+    "avg_ttft_s": 30.986316,
+    "needle_8k_ttft_s": 49.94374
+  },
+  "tasks": [
+    {
+      "name": "bugfix_1",
+      "description": "Fix subtle edge-case bug in merge_ranges",
+      "passed": true,
+      "wall_time_s": 520.880703,
+      "ttft_s": 155.560041,
+      "prompt_tokens": 443,
+      "completion_tokens": 1674,
+      "gen_tok_per_s": 4.5823,
+      "error": null
+    },
+    {
+      "name": "bugfix_2",
+      "description": "Fix parsing bug in INI parser",
+      "passed": false,
+      "wall_time_s": 437.239108,
+      "ttft_s": 3.779364,
+      "prompt_tokens": 670,
+      "completion_tokens": 2048,
+      "gen_tok_per_s": 4.7248,
+      "error": "no Python code found in response"
+    },
+    {
+      "name": "json_1",
+      "description": "Extract strict deployment config JSON",
+      "passed": true,
+      "wall_time_s": 62.900777,
+      "ttft_s": 2.540193,
+      "prompt_tokens": 384,
+      "completion_tokens": 281,
+      "gen_tok_per_s": 4.6554,
+      "error": null
+    },
+    {
+      "name": "json_2",
+      "description": "Produce strict multi-step tool-call plan JSON",
+      "passed": true,
+      "wall_time_s": 51.656781,
+      "ttft_s": 1.689179,
+      "prompt_tokens": 232,
+      "completion_tokens": 232,
+      "gen_tok_per_s": 4.643,
+      "error": null
+    },
+    {
+      "name": "needle_8k",
+      "description": "Find buried config token in ~8K-token code context",
+      "passed": true,
+      "wall_time_s": 66.662007,
+      "ttft_s": 49.94374,
+      "prompt_tokens": 11618,
+      "completion_tokens": 80,
+      "gen_tok_per_s": 4.7852,
+      "error": null
+    },
+    {
+      "name": "multiturn_2",
+      "description": "Fix parse_semver edge case after simulated AssertionError",
+      "passed": false,
+      "wall_time_s": 867.364431,
+      "ttft_s": 1.782006,
+      "prompt_tokens": 666,
+      "completion_tokens": 4096,
+      "gen_tok_per_s": 4.7488,
+      "error": "no Python code found in response"
+    },
+    {
+      "name": "format_strict",
+      "description": "Output raw Python only for is_valid_ipv4",
+      "passed": true,
+      "wall_time_s": 268.439914,
+      "ttft_s": 1.609692,
+      "prompt_tokens": 208,
+      "completion_tokens": 1282,
+      "gen_tok_per_s": 4.8046,
+      "error": null
+    }
+  ]
+}
