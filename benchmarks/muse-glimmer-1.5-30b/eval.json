@@ -1,0 +1,94 @@
+{
+  "target_model": "muse-glimmer-1.5-30b",
+  "base_url": "http://127.0.0.1:8081/v1",
+  "timestamp": "2026-12-29T11:27:26Z",
+  "summary": {
+    "pass_count": 7,
+    "total_count": 7,
+    "pass_rate": 1.0,
+    "total_wall_time_s": 290.314841,
+    "avg_wall_time_s": 41.473549,
+    "avg_gen_tok_per_s": 17.8332,
+    "avg_ttft_s": 7.172889,
+    "needle_8k_ttft_s": 38.300444
+  },
+  "tasks": [
+    {
+      "name": "bugfix_1",
+      "description": "Fix subtle edge-case bug in merge_ranges",
+      "passed": true,
+      "wall_time_s": 27.403743,
+      "ttft_s": 2.279643,
+      "prompt_tokens": 515,
+      "completion_tokens": 457,
+      "gen_tok_per_s": 18.1897,
+      "error": null
+    },
+    {
+      "name": "bugfix_2",
+      "description": "Fix parsing bug in INI parser",
+      "passed": true,
+      "wall_time_s": 64.004241,
+      "ttft_s": 3.097184,
+      "prompt_tokens": 735,
+      "completion_tokens": 1022,
+      "gen_tok_per_s": 16.7797,
+      "error": null
+    },
+    {
+      "name": "json_1",
+      "description": "Extract strict deployment config JSON",
+      "passed": true,
+      "wall_time_s": 12.311539,
+      "ttft_s": 2.021511,
+      "prompt_tokens": 446,
+      "completion_tokens": 203,
+      "gen_tok_per_s": 19.7278,
+      "error": null
+    },
+    {
+      "name": "json_2",
+      "description": "Produce strict multi-step tool-call plan JSON",
+      "passed": true,
+      "wall_time_s": 11.485466,
+      "ttft_s": 1.464741,
+      "prompt_tokens": 323,
+      "completion_tokens": 200,
+      "gen_tok_per_s": 19.9586,
+      "error": null
+    },
+    {
+      "name": "needle_8k",
+      "description": "Find buried config token in ~8K-token code context",
+      "passed": true,
+      "wall_time_s": 43.240949,
+      "ttft_s": 38.300444,
+      "prompt_tokens": 9863,
+      "completion_tokens": 87,
+      "gen_tok_per_s": 17.6095,
+      "error": null
+    },
+    {
+      "name": "multiturn_2",
+      "description": "Fix parse_semver edge case after simulated AssertionError",
+      "passed": true,
+      "wall_time_s": 121.129563,
+      "ttft_s": 1.596389,
+      "prompt_tokens": 1226,
+      "completion_tokens": 1610,
+      "gen_tok_per_s": 13.8356,
+      "error": null
+    },
+    {
+      "name": "format_strict",
+      "description": "Output raw Python only for is_valid_ipv4",
+      "passed": true,
+      "wall_time_s": 10.73934,
+      "ttft_s": 1.450308,
+      "prompt_tokens": 294,
+      "completion_tokens": 174,
+      "gen_tok_per_s": 18.7318,
+      "error": null
+    }
+  ]
+}
