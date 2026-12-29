@@ -1,0 +1,21 @@
+{
+  "target": "atomic-qwen4-35b-a3b",
+  "repo_url": "https://github.com/AtomicBot-ai/atomic-chat-cli",
+  "model": "Qwen4-35B-A3B (not loadable: atc 0.1.0 supports no models)",
+  "engine": "Atomic Server (atc) 0.1.0 (commit 9d8b850b92ef, embedded atomic-chat-core 0.5.1) — scaffold build; inference commands exit 3 ATC_NOT_IMPLEMENTED",
+  "hardware": {
+    "gpu": "NVIDIA Tesla T4",
+    "vram_gb": 15.36,
+    "cpu_ram_gb": 12.0,
+    "colab_profile": "T4 GPU (default colab profile, 1x T4, sm_75)"
+  },
+  "status": "failed",
+  "timestamp": "2026-12-29T10:40:48Z",
+  "runs": [],
+  "summary": {
+    "avg_gen_tok_per_s": 0.0,
+    "avg_ttft_s": 0.0,
+    "avg_total_tok_per_s": 0.0
+  },
+  "notes": "Atomic Server (atc) v0.1.0 is a scaffold release: only daemon lifecycle (start/stop/status/logs), web admin, config, doctor, TUI and version work. Every inference-related command needed to install an engine, pull/load a model or start the OpenAI-compatible API exits with code 3 ATC_NOT_IMPLEMENTED (planned for iterations 2-4): atc serve, atc run, atc engines install/list/status, atc models search/pull/list/load/unload, atc setup, atc hardware show and atc api start/status. atc start boots the embedded core 0.5.1 daemon and admin on 127.0.0.1:1338, but reports api.running=false and nothing listens on 127.0.0.1:1337 (/v1/models and /v1/chat/completions refuse connections). No Qwen4-35B-A3B or any other model can be tested, so no tokens/sec or load/TTFT/VRAM measurements exist; the 7-task eval could not be run. runs is empty and the zero summary values are schema placeholders, not measurements. The only published release is v0.1.0 (2026-09-25) and the main branch still lists the same stubs; the repo's own README marks the build as a scaffold."
+}
