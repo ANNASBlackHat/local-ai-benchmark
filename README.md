@@ -16,6 +16,19 @@ glance.
 This repository only tracks benchmark definitions, schemas, and results. It does
 not launch or manage Colab sessions itself.
 
+## Results Leaderboard (Colab 1× Tesla T4)
+
+Generated from `benchmarks/*/results.json` and `benchmarks/*/eval.json` via `python3 scripts/summarize.py`:
+
+| Target | Model | GPU | Gen tok/s | TTFT | Total tok/s | Peak VRAM | Status | Eval Score | Eval Wall |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- | :---: | ---: |
+| [strata-qwen4-35b-a3b](benchmarks/strata-qwen4-35b-a3b/README.md) | `Qwen4-35B-A3B` (`Compact-v3` + `PLE-Q4` + DFlash-2) | NVIDIA Tesla T4 | 31.84 | 1.60s | 35.13 | 13.7 GB | success | **7/7** | **68.9s** |
+| [neutrino-2](benchmarks/neutrino-2/README.md) | `Neutrino-2` + `Neutrino-2-Draft` (`fermion-research 0.3.44`) | NVIDIA Tesla T4 | **51.62** | **0.37s** | **71.53** | **7.5 GB** | success | **7/7** | 128.7s |
+| [strata-inkling-2-mini](benchmarks/strata-inkling-2-mini/README.md) | `Inkling-2-Mini` (`SQ-10` + DFlash-2) | NVIDIA Tesla T4 | 44.37 | 0.65s | 56.79 | 12.3 GB | success | 6/7 | 258.1s |
+| [qwen3.8-27b](benchmarks/qwen3.8-27b/README.md) | `Qwen3.8-27B` (`UD-Q4_K_M`, `llama.cpp b13748`) | NVIDIA Tesla T4 | 5.25 | 1.36s | 8.19 | 14.5 GB | success | 5/7 | 2275.1s |
+| [localmaxxer-qwen4](benchmarks/localmaxxer-qwen4/README.md) | `Qwen4-35B-A3B` (`UD-IQ2_XXS`, Vulkan CPU-expert fallback) | NVIDIA Tesla T4 | 3.04 | 6.17s | 3.62 | 3.8 GB | success | n/a | n/a |
+| [nano-inkling](benchmarks/nano-inkling/README.md) | `Inkling-2-Mini` + `dspark` (`sm_80+` required) | NVIDIA Tesla T4 | n/a | n/a | n/a | n/a | failed_unsupported_gpu | n/a | n/a |
+
 ## Directory layout
 
 ```text
