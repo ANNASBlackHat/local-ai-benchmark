@@ -22,6 +22,7 @@ Generated from `benchmarks/*/results.json` and `benchmarks/*/eval.json` via `pyt
 
 | Target | Model | GPU | Gen tok/s | TTFT | Total tok/s | Peak VRAM | Status | Eval Score | Eval Wall |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | :---: | ---: |
+| [atomic-qwen4-35b-a3b](benchmarks/atomic-qwen4-35b-a3b/README.md) | `Qwen4-35B-A3B` (not loadable: `atc 0.1.0` scaffold supports no models) | NVIDIA Tesla T4 | n/a | n/a | n/a | n/a | failed | n/a | n/a |
 | [strata-qwen4-35b-a3b](benchmarks/strata-qwen4-35b-a3b/README.md) | `Qwen4-35B-A3B` (`Compact-v3` + `PLE-Q4` + DFlash-2) | NVIDIA Tesla T4 | 31.84 | 1.60s | 35.13 | 13.7 GB | success | **7/7** | **68.9s** |
 | [neutrino-2](benchmarks/neutrino-2/README.md) | `Neutrino-2` + `Neutrino-2-Draft` (`fermion-research 0.3.44`) | NVIDIA Tesla T4 | **51.62** | **0.37s** | **71.53** | **7.5 GB** | success | **7/7** | 128.7s |
 | [strata-inkling-2-mini](benchmarks/strata-inkling-2-mini/README.md) | `Inkling-2-Mini` (`SQ-10` + DFlash-2) | NVIDIA Tesla T4 | 44.37 | 0.65s | 56.79 | 12.3 GB | success | 6/7 | 258.1s |
